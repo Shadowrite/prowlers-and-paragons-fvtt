@@ -134,6 +134,7 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
   deriveBaseResolve()
   {
     const traitCap = (this.system.traitCapOverride) ? this.system.traitCap : game.settings.get("prowlers-and-paragons", "defaultTraitCap");
+    let extraResolve = 0;
 
     let maxTrait = 0;
     // Check abilities
@@ -142,16 +143,22 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
       maxTrait = Math.max(maxTrait, this.system.abilities[trait].value);
     }
 
-    const derived_power_ranks = this.derivePowerRanks();
     // Check powers
+    const derived_power_ranks = this.derived_power_ranks ?? this.derivePowerRanks();
+
     this.items.contents.filter(i => i.type === 'power').forEach(power => {
       if(!power.system.ignore_for_resolve)
       {
         maxTrait = Math.max(maxTrait, derived_power_ranks[power.id]);
       }
+
+      if(power.getTrueName() === 'Determination')
+      {
+        extraResolve += power.system.rank;
+      }
     });
 
-    return (traitCap > maxTrait) ? (traitCap - maxTrait) * 2 : 0;
+    return extraResolve + ((traitCap > maxTrait) ? (traitCap - maxTrait) * 2 : 0);
   }
 
   /**
@@ -217,7 +224,7 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
     actorData.items.contents.filter(i => i.type === 'power').forEach(power => {
       if(power.system.override_cost)
       {
-        addPoints(power.system.final_cost, `power:${power.name} flat_cost ${power.system.final_cost}`);
+        addPoints(power.system.final_cost, `power:${power.getAltName()} final_cost ${power.system.final_cost}`);
       }
       else
       {
@@ -231,25 +238,46 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
           if (flat)
           {
             costDelta += flat;
-            logMisc(`[PowerCost Flat] effect:${effect.name} cost_flat`);
+            logMisc(`[PowerProConCost Flat] effect:${effect.name} cost_flat`);
           }
           if (effectPerRank)
           {
             perRankMod += effectPerRank;
-            logMisc(`[PowerCost] ${power.name} : Max(0.5, effect_mod ${perRankMod} + delta ${effectPerRank})`);
+            logMisc(`[PowerProConCost] ${power.getAltName()} : Max(0.5, effect_mod ${perRankMod} + delta ${effectPerRank})`);
           }
         })
 
         if(power.system.free)
         {
-          addPoints(Math.ceil(costDelta + (power.system.rank * power.system.cost + perRankMod)), `power:${power.name} effect_mod_flat {$costDelta} + (rank ${power.system.rank} * cost ${power.system.cost} + effect_mod ${perRankMod})`);
+          addPoints(Math.ceil(costDelta + (power.system.rank * power.system.cost + perRankMod)), `power:${power.name} effect_mod_flat ${costDelta} + (rank ${power.system.rank} * cost ${power.system.cost} + effect_mod ${perRankMod})`);
         }
         else
         {
-          addPoints(Math.ceil(Math.max(1, costDelta + (power.system.rank * Math.max(0.5, power.system.cost + perRankMod)))), `power:${power.name} Max(1, effect_mod_flat {$costDelta} + (rank ${power.system.rank} * Max(0.5, cost ${power.system.cost} + effect_mod ${perRankMod})))`);
+          addPoints(Math.ceil(Math.max(1, costDelta + (power.system.rank * Math.max(0.5, power.system.cost + perRankMod)))), `power:${power.name} Max(1, effect_mod_flat ${costDelta} + (rank ${power.system.rank} * Max(0.5, cost ${power.system.cost} + effect_mod ${perRankMod})))`);
         }
       }
     })
+
+    // add gear cost
+    actorData.items.contents.filter(i => (i.type === 'armor' || i.type === 'weapon')).forEach(gear =>{
+      if(gear.system.override_cost)
+      {
+        addPoints(gear.system.final_cost, `gear:${gear.name} final_cost ${gear.system.final_cost}`);
+      }
+      else
+      {
+        var effectTotal = 0;
+
+        // pros and cons
+        gear.effects.contents.forEach(effect => {
+          const effectFlat = parseInt(effect.changes.find((e) => e.key === 'cost_flat')?.value ?? 0);
+          const effectPerRank = parseFloat(effect.changes.find((e) => e.key === 'cost_per_rank')?.value ?? 0);
+          effectTotal += (effectFlat ?? 0) + (effectPerRank ?? 0);
+          logMisc(`[GearProConCost Flat] effect:${effect.name} (${(effectFlat ?? 0) + (effectPerRank ?? 0)})`);
+        })
+        addPoints(Math.ceil(effectTotal), `Gear:${gear.name} Ceil(effect_mod_total ${effectTotal})`);
+      }
+    });
       
     return pointsSpent
   }
@@ -265,8 +293,8 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
 
     actorData.conditions = this.effects.filter(e => e.isCondition()).map(e => e);
     actorData.conditionsAffectingRoll = actorData.conditions.filter(c => c.changes.some(change => change.key === 'rollModifier'));
-    actorData.update({ "system.resolve.derived" : this.deriveBaseResolve() + actorData.system.resolveFromOtherSources });
     actorData.derived_power_ranks = this.derivePowerRanks();
+    actorData.update({ "system.resolve.derived" : this.deriveBaseResolve() + actorData.system.resolveFromOtherSources });
     actorData.spentHeroPoints = this.calculateSpentPoints();
     const flags = actorData.flags.prowlersandparagons || {};
   }

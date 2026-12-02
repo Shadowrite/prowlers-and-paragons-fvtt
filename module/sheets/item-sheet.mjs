@@ -153,53 +153,62 @@ export class ProwlersParagonsItemSheet extends foundry.appv1.sheets.ItemSheet {
     const dropdata = this.getDataFromDropEvent(event)
     const draggedItem = await this.getItemDataFromDropData(dropdata)
 
-    if(this.item.type == 'condition' && (draggedItem.type == 'condition' || draggedItem.type == 'power'))
+    switch(draggedItem.type.concat(' on ', this.item.type))
     {
-      for(const effect of draggedItem.effects)
-      {
-        ActiveEffect.create(effect, { parent : this.item });
-      }
-    }
-
-    if (this.item.type === 'power' && draggedItem.type === 'procon') { // add effect mirroring the dropped procon
-      this.item.createEmbeddedDocuments('ActiveEffect', [
+      case 'armor on condition':
+      case 'condition on condition':
+      case 'power on condition':
+      case 'weapon on condition':
+        for(const effect of draggedItem.effects)
         {
-          name: draggedItem.name,
-          description: draggedItem.system.description,
-          transfer: false,
-          changes: [
-            {
-              key: 'cost_flat',
-              value: draggedItem.system.cost_flat,
-              mode: 0
-            },
-            {
-              key: 'cost_per_rank',
-              value: draggedItem.system.cost_per_rank,
-              mode: 0
-            },
-            {
-              key: 'kind',
-              value: draggedItem.system.kind,
-              mode: 0
-            }
-          ]
-        }])
-    }
-
-    if (this.item.type === 'power' && draggedItem.type === 'condition') {
-      // copy the conditions on the condition item to the power
-      let conditions = [];
-
-      for (const effect of draggedItem.effects) {
-        if (effect.system.changes.some(c => c.key === 'kind' && c.value === 'condition')) {
-          conditions.push(effect);
+          ActiveEffect.create(effect, { parent : this.item });
         }
-      }
+        break;
+      case 'procon on armor':
+      case 'procon on power':
+      case 'procon on weapon':
+          this.item.createEmbeddedDocuments('ActiveEffect', [
+          {
+            name: draggedItem.name,
+            description: draggedItem.system.description,
+            transfer: false,
+            changes: [
+              {
+                key: 'cost_flat',
+                value: draggedItem.system.cost_flat,
+                mode: 0
+              },
+              {
+                key: 'cost_per_rank',
+                value: draggedItem.system.cost_per_rank,
+                mode: 0
+              },
+              {
+                key: 'kind',
+                value: draggedItem.system.kind,
+                mode: 0
+              }
+            ]
+          }]);
+          break;
+        case 'condition on armor':
+        case 'condition on power':
+        case 'condition on weapon':
+          // copy the conditions on the condition item to the power
+          let conditions = [];
 
-      if (conditions.length > 0) {
-        this.item.createEmbeddedDocuments('ActiveEffect', conditions);
-      }
+          for (const effect of draggedItem.effects) {
+            if (effect.system.changes.some(c => c.key === 'kind' && c.value === 'condition')) {
+              conditions.push(effect);
+            }
+          }
+
+          if (conditions.length > 0) {
+            this.item.createEmbeddedDocuments('ActiveEffect', conditions);
+          }
+          break;
+        default:
+          break;
     }
   }
 }

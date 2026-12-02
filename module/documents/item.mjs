@@ -17,6 +17,28 @@ export class ProwlersParagonsItem extends Item {
     super.prepareData();
   }
 
+  getTrueName()
+  {
+    switch (this.type)
+    {
+      case 'power':
+        return game.settings.get("prowlers-and-paragons", "useItemNameAsPowerName") ? this.name : this.system.shortDescription;
+      default:
+        return this.name;
+    }
+  }
+
+  getAltName()
+  {
+    switch (this.type)
+    {
+      case 'power':
+        return game.settings.get("prowlers-and-paragons", "useItemNameAsPowerName") ? this.system.shortDescription : this.name;
+      default:
+        return this.name;
+    }
+  }
+
   /**
    * Prepare a data object which defines the data schema used by dice roll commands against this Item
    * @override
@@ -57,10 +79,10 @@ export class ProwlersParagonsItem extends Item {
 
   async rollPower({speaker, rollMode, label, options}) {
     const powerOptions = {
-      flavor: this.resolveLabel(label + `${(this.system.shortDescription != "" && this.system.shortDescription != this.name) ? ` [${this.system.shortDescription}]` : ""}`, this.actor),
+      flavor: this.resolveLabel(label + `${(this.getTrueName() != "" && this.getTrueName() != this.getAltName()) ? ` [${this.getTrueName()}]` : ""}`, this.actor),
       speaker,
       rollMode,
-      type: this.name,
+      type: this.getAltName(),
       num_dice: this.actor.derived_power_ranks[this.id],
       conditionsToApply: this.effects.filter(e => e.isCondition()).map(e => e.toObject()),
       ...options
@@ -69,8 +91,8 @@ export class ProwlersParagonsItem extends Item {
   }
 
   async rollWeapon({speaker, rollMode, label, options}) {
-    const martialArts = this.actor.items.find(i => i.type === 'power' && i.name === 'Martial Arts');
-    const maVal = martialArts ? this.actor.derived_power_ranks[martialArts.id] ?? 0 : 0;
+    const martialArts = this.actor.items.filter(i => i.type === 'power' && i.getTrueName() === 'Martial Arts');
+    const maVal = martialArts.length ? (this.actor.derived_power_ranks[martialArts.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).id] ?? 1) : 1;
 
     const weaponOptions = {
       flavor: this.resolveLabel(label, this.actor),
@@ -86,8 +108,8 @@ export class ProwlersParagonsItem extends Item {
   }
 
   rollArmor({speaker, rollMode, label, options}) {
-    const armor = this.actor.items.find(i => i.type === 'power' && i.name === 'Armor');
-    const armVal = armor ? this.actor.derived_power_ranks[armor.id] ?? 0 : 0;
+    const armor = this.actor.items.filter(i => i.type === 'power' && i.getTrueName() === 'Armor');
+    const armVal = armor.length ? (this.actor.derived_power_ranks[armor.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).id] ?? 1) : 1;
 
     const armorOptions = {
       flavor: this.resolveLabel(label, this.actor),
@@ -95,11 +117,40 @@ export class ProwlersParagonsItem extends Item {
       rollMode,
       type: this.name,
       armor_traits: {toughness: this.actor.system.abilities.toughness.value, armor: armVal },
-      ranged: this.system.ranged,
       armor_bonus: this.system.armor_bonus,
       ...options
     }
     return ArmorRoll.rollDialog(armorOptions);
+  }
+
+  postDetailedDescription({speaker, rollMode, label, options})
+  {
+    const item = this;
+
+    if(item.type === 'power' || item.type === 'armor' || item.type === 'weapon')
+    {
+      var message = item.system.description ?? '';
+      message += (item.effects.contents.length > 0) ? '<br><hr>' : '';
+      for(var itr=0; itr < item.effects.contents.length; itr++)
+      {
+        var effect = item.effects.contents[itr];
+        var kind = effect.changes.find((e) => e.key === 'kind')?.value ?? 'effect';
+        var effectColor = (kind === 'pro') ? "aaffaa" : (kind === 'con') ? "ffaaaa" : (kind === 'condition') ? "aaaaff" : (kind === 'effect') ? "bada55" : "c6c7c6";
+        message += `<h6 style="padding: 4px; background: #${effectColor};">${effect.name} [<strong>${kind.toUpperCase()}</strong>]</h6>${effect.description ?? ''}`
+      }
+      return ChatMessage.create({
+        speaker: speaker,
+        rollMode: rollMode,
+        flavor: label + `${(item.type === 'power') ? ((item.getTrueName() != "" && item.getTrueName() != this.getAltName()) ? ` [${item.getTrueName()}]` : "") : ""}`,
+        content: message ?? '',
+      });
+    }
+    return ChatMessage.create({
+      speaker: speaker,
+      rollMode: rollMode,
+      flavor: label,
+      content: item.system.description ?? '',
+    });
   }
 
   // Just something to abstract getting the speaker data away from ChatMessage.getSpeaker() in cases we want to intercept it
@@ -145,52 +196,29 @@ export class ProwlersParagonsItem extends Item {
     // Initialize chat data.
     const speaker = this.resolveSpeaker({ actor: this.actor });
     const rollMode = game.settings.get('core', 'rollMode');
-    let label = `(${item.type}) ${item.name}`;
+    let label = `(${item.type}) ${this.getAltName()}`;
 
     options.trait = `powers.${item.id}`;
 
     if (options?.description) {
-      if(item.type === 'power')
-      {
-        var message = item.system.description ?? '';
-        message += (item.effects.contents.length > 0) ? '<br><hr>' : '';
-        for(var itr=0; itr < item.effects.contents.length; itr++)
-        {
-          var effect = item.effects.contents[itr];
-          var kind = effect.changes.find((e) => e.key === 'kind')?.value ?? 'effect';
-          var effectColor = (kind === 'pro') ? "aaffaa" : (kind === 'con') ? "ffaaaa" : (kind === 'effect') ? "aaaaff" : "c6c6c6";
-          message += `<h6 style="padding: 4px; background: #${effectColor};">${effect.name} [<strong>${kind.toUpperCase()}</strong>]</h6>${effect.description ?? ''}`
-        }
-        return ChatMessage.create({
-          speaker: speaker,
-          rollMode: rollMode,
-          flavor: label + `${(item.system.shortDescription != "" && item.system.shortDescription != item.name) ? ` [${item.system.shortDescription}]` : ""}`,
-          content: message ?? '',
-        });
-      }
-      return ChatMessage.create({
-        speaker: speaker,
-        rollMode: rollMode,
-        flavor: label,
-        content: item.system.description ?? '',
-      });
+      return this.postDetailedDescription({speaker, rollMode, label, options});
     }
     if (options?.doOpposedRoll && getActorsFromTargetedTokens().length === 1) {
-      const opposedRoll = await setupOpposedRoll(this.actor, this.name);
+      const opposedRoll = await setupOpposedRoll(this.actor, this.getAltName());
       if (!opposedRoll) return;
       options = { ...options, ...opposedRoll };
     }
     // power/ability/talent rolls
-    if(this.system.rank) {
-      return this.rollPower({speaker, rollMode, label, options})
+    if(this.type === 'power') {
+      return this.rollPower({speaker, rollMode, label, options});
     }
     // weapon roll
-    if(this.system.weapon_bonus) {
-      return this.rollWeapon({speaker, rollMode, label, options})
+    if(this.type === 'weapon') {
+      return this.rollWeapon({speaker, rollMode, label, options});
     }
-
-    if(this.system.armor_bonus) {
-      return this.rollArmor({speaker, rollMode, label, options})
+    // armor roll
+    if(this.type === 'armor') {
+      return this.rollArmor({speaker, rollMode, label, options});
     }
     // If there's no roll data, send a chat message.
     if (!this.system.formula) {

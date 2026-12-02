@@ -60,6 +60,9 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     context.temporaryMode = this.actor.getFlag('prowlers-and-paragons', 'temporaryMode')
     context.temporaryButtonText = this.actor.getFlag('prowlers-and-paragons', 'temporaryMode') ? 'Return to Normal' : 'Enter Temporary Buffs Mode'
     context.temporaryModeTraits = this.actor.getFlag('prowlers-and-paragons', 'temporaryModeTraits')
+    Handlebars.registerHelper('powerNameSwapped', function(power) {
+      return game.settings.get('prowlers-and-paragons', 'useItemNameAsPowerName');
+    });
     Handlebars.registerHelper('getDerivedPowerRank', function (power) {
       return actorData.derived_power_ranks[power];
     });
@@ -80,19 +83,14 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     // Adding a pointer to CONFIG.PROWLERS_AND_PARAGONS
     context.config = CONFIG.PROWLERS_AND_PARAGONS;
 
+    if(actorData.type != 'gm-sheet')
+    {
+      this._prepareItems(context);
+    }
+
     // Prepare character data and items.
     if (actorData.type == 'character') {
-      this._prepareItems(context);
       this._prepareCharacterData(context);
-    }
-
-    if (actorData.type == 'vehicle' || actorData.type == 'hq') {
-      this._prepareItems(context);
-    }
-
-    // Prepare NPC data and items.
-    if (actorData.type == 'minion') {
-      this._prepareItems(context);
     }
 
     // Enrich biography info for display
@@ -171,10 +169,13 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
       }
       // Append to powers.
       else if (i.type === 'power') {
-        if (i.system.shortDescription && i.system.shortDescription.length > 0) {
-          i.displayName = `${i.name} (${i.system.shortDescription})`
+        // Have to reimplement getTrueName and getAltName here due to context shenanigans
+        const powerTrueName = game.settings.get("prowlers-and-paragons", "useItemNameAsPowerName") ? i.name : i.system.shortDescription;
+        const powerAltName = game.settings.get("prowlers-and-paragons", "useItemNameAsPowerName") ? i.system.shortDescription : i.name;
+        if (powerTrueName && powerTrueName.length > 0) {
+          i.displayName = `${powerAltName} (${powerTrueName})`;
         } else {
-          i.displayName = i.name
+          i.displayName = powerTrueName;
         }
         // Gather pro/con effects for display under the power description
         try {
@@ -272,7 +273,7 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
         content: 'Are you sure?',
         buttons: {
           del: {
-            label: `Delete ${item.name}`,
+            label: `Delete ${item.getAltName()}${(item.type === 'power' && item.getTrueName() != item.getAltName() && item.getTrueName().length) ? `(${item.getTrueName()})` : ''}`,
             icon: '<i class="fas fa-trash"></i>',
             callback: () => {
               item.delete()

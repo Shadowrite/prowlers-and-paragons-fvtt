@@ -8,6 +8,8 @@ export default class ProwlersParagonsArmor extends ProwlersParagonsItemBase {
     const schema = super.defineSchema();
 
     schema.armor_bonus = new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 })
+    schema.override_cost = new fields.BooleanField({initial: false});
+    schema.final_cost = new fields.NumberField({ ...requiredInteger, initial: 0 });
 
     return schema;
   }

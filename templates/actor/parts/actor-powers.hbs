@@ -27,11 +27,11 @@
               /></a>
           </div>
           <h4>
-              <input type="text" name="§items.{{item._id}}.name" value="{{item.name}}" data-dtype="String" data-disabledrag="true"/>
+              <input type="text" name="§items.{{item._id}}.{{ifThen (powerNameSwapped) "system.shortDescription" "name"}}" value="{{ifThen (powerNameSwapped) item.system.shortDescription item.name}}" data-dtype="String" data-disabledrag="true"/>
           </h4>
         </div>
         <div class='item-formula flexrow'>
-            <small class="resource-label flexlarge align-center">({{item.system.shortDescription}})</small>
+            <small class="resource-label flexlarge align-center item-description-content rollable" data-roll-type="powerDescription" data-item-id="{{item._id}}">({{ifThen (powerNameSwapped) item.name item.system.shortDescription}})</small>
         </div>
         <div class='item-formula item-prop'>
           {{#if (isDefaultPower item)}}

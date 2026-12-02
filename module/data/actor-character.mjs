@@ -96,21 +96,21 @@ export default class ProwlersParagonsCharacter extends ProwlersParagonsActorBase
     // TODO : This is very shoddy and harcoded shit like this SUCKS. Replace this
     // edge
     if (!this.edgeOverride) { 
-      //danger sense substitutes for perception
-      const dangerSense = this.parent.items.find(p => p.name === 'Danger Sense')
-      const per = (dangerSense?.system.rank ?? 0) + this.abilities.perception.value
+      // highest danger sense substitutes for perception
+      const dangerSense = this.parent.items.filter(p => p.getTrueName() === 'Danger Sense')
+      const per = (dangerSense.length ? dangerSense.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).system.rank : 0) + this.abilities.perception.value
       this.edge.value = per + Math.max(this.abilities.agility.value, this.abilities.intellect.value)
 
-      // lightning reflexes adds 6
-      const lightningReflexes = this.parent.items.find(p => p.name === 'Lightning Reflexes')
-      if (lightningReflexes) {
-        this.edge.value += 6;
+      // highest super-speed substitutes its rank * 3
+      const superSpeed = this.parent.items.filter(p => p.getTrueName() === 'Super Speed')
+      if (superSpeed.length) {
+        this.edge.value = Math.max(this.edge.value, superSpeed.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).system.rank * 3)
       }
 
-      // super-speed substitutes its rank * 3
-      const superSpeed = this.parent.items.find(p => p.name === 'Super Speed')
-      if (superSpeed) {
-        this.edge.value = Math.max(this.edge.value,superSpeed.system.rank * 3)
+      // lightning reflexes add 6
+      const lightningReflexes = this.parent.items.filter(p => p.getTrueName() === 'Lightning Reflexes').length
+      if (lightningReflexes) {
+        this.edge.value += 6 * lightningReflexes;
       }
     }
 

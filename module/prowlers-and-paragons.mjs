@@ -86,6 +86,14 @@ Hooks.once('init', function () {
     type: Boolean,
     default: false,
   })
+  game.settings.register('prowlers-and-paragons', 'useItemNameAsPowerName', {
+    name: 'Use Item Name as Power Name',
+    hint: 'If enabled, automation features will use the Item Name(instead of the Item Short Description) as the Power Name',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: false,
+  })
   // Add custom constants for configuration.
   CONFIG.PROWLERS_AND_PARAGONS = PROWLERS_AND_PARAGONS;
 

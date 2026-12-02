@@ -9,6 +9,8 @@ export default class ProwlersParagonsWeapon extends ProwlersParagonsItemBase {
 
     schema.weapon_bonus = new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 })
     schema.ranged = new fields.BooleanField({initial: false})
+    schema.override_cost = new fields.BooleanField({initial: false});
+    schema.final_cost = new fields.NumberField({ ...requiredInteger, initial: 0 });
 
     return schema;
   }

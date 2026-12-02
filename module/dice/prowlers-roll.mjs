@@ -68,8 +68,6 @@ export class ProwlersRoll extends Roll {
     };
   }
 
-
-
   static initialNumberOfDice(options) {
     if (options.halveToughness) {
       return Math.round(options.num_dice / 2);
@@ -195,7 +193,7 @@ export class ProwlersRoll extends Roll {
 
     return new Promise((resolve) => {
       new Dialog({
-        title: `Rolling ${options.type}(${options.num_dice})${(options.initialRollModifier) ? (` + ${options.initialRollModifier} = ${options.num_dice + options.initialRollModifier}`) : ''}`,
+        title: `Rolling ${options.type}${(options.num_dice != null) ? `(${options.num_dice})` : ''}${(options.initialRollModifier) ? (` + ${options.initialRollModifier} = ${options.num_dice + options.initialRollModifier}`) : ''}`,
         content: html,
         buttons: {
           one: {
@@ -249,7 +247,7 @@ export class WeaponRoll extends ProwlersRoll {
 
   constructor(formula, data = {}, options = {}) {
     const total_dice_number = WeaponRoll.initialNumberOfDice(options)
-    formula = `(${total_dice_number})dp`
+    formula = `(${(total_dice_number > 0) ? total_dice_number : 1})dp`
     super(formula, data, options);
   }
   static initialNumberOfDice(options) {
@@ -283,7 +281,7 @@ export class ArmorRoll extends ProwlersRoll {
 
   constructor(formula, data = {}, options = {}) {
     const total_dice_number = ArmorRoll.initialNumberOfDice(options)
-    formula = `(${total_dice_number})dp`
+    formula = `(${(total_dice_number > 0) ? total_dice_number : 1})dp`
     super(formula, data, options);
   }
   static initialNumberOfDice(options) {
