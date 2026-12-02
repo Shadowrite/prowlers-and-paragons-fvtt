@@ -375,7 +375,9 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
     return updates;
   }
 
+  // TODO: Do something better here for packages. This is bad. Commenting out for now.
   async clearPackage() {
+    /*
     let updates = {};
     if (this.system.package_applied === 'hero') {
       updates = {
@@ -396,6 +398,8 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
       }
     }
     return this.update({'system.package_applied': '', ...updates})
+    */
+    return;
   }
 
   async applyPackage(pp) {
