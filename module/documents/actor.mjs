@@ -142,16 +142,13 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
       maxTrait = Math.max(maxTrait, this.system.abilities[trait].value);
     }
 
-    // Check talents
-    for(const trait in this.system.talents)
-    {
-      maxTrait = Math.max(maxTrait, this.system.talents[trait].value);
-    }
-
     const derived_power_ranks = this.derivePowerRanks();
     // Check powers
     this.items.contents.filter(i => i.type === 'power').forEach(power => {
-      maxTrait = Math.max(maxTrait, derived_power_ranks[power.id]);
+      if(!power.system.ignore_for_resolve)
+      {
+        maxTrait = Math.max(maxTrait, derived_power_ranks[power.id]);
+      }
     });
 
     return (traitCap > maxTrait) ? (traitCap - maxTrait) * 2 : 0;
@@ -268,7 +265,7 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
 
     actorData.conditions = this.effects.filter(e => e.isCondition()).map(e => e);
     actorData.conditionsAffectingRoll = actorData.conditions.filter(c => c.changes.some(change => change.key === 'rollModifier'));
-    actorData.derivedResolve = this.deriveBaseResolve() + actorData.system.resolveFromOtherSources;
+    actorData.update({ "system.resolve.derived" : this.deriveBaseResolve() + actorData.system.resolveFromOtherSources });
     actorData.derived_power_ranks = this.derivePowerRanks();
     actorData.spentHeroPoints = this.calculateSpentPoints();
     const flags = actorData.flags.prowlersandparagons || {};

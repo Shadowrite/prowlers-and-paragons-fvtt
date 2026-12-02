@@ -37,6 +37,7 @@ export default class ProwlersParagonsCharacter extends ProwlersParagonsActorBase
     schema.resolve = new fields.SchemaField({
       value: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 }),
       starting: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 }),
+      derived: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 }),
       max: new fields.NumberField({ ...requiredInteger, initial: 0, min: 0 })
     });
 
@@ -113,7 +114,7 @@ export default class ProwlersParagonsCharacter extends ProwlersParagonsActorBase
       }
     }
 
-    this.resolve.max = this.resolve.starting;
+    this.resolve.max = this.startingResolveOverride ? this.resolve.starting : this.resolve.derived;
   }
 
   getRollData() {

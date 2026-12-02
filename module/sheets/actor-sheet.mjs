@@ -53,8 +53,10 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     context.totalHeroPointBudget = context.system.earnedHeroPoints + ((context.system.heroPointsOverride) ? context.system.baseHeroPoints : context.startingHeroPoints);
     context.defaultTraitCap = game.settings.get("prowlers-and-paragons", "defaultTraitCap");;
     context.actualTraitCap = (context.system.traitCapOverride) ? context.system.traitCap : context.defaultTraitCap;
-    context.derivedResolve = actorData.derivedResolve;
-    context.actualResolve = (context.system.startingResolveOverride) ? context.system.resolve.starting : context.derivedResolve;
+    if(actorData.type == "character")
+    {
+      context.actualResolve = (context.system.startingResolveOverride) ? context.system.resolve.starting : context.system.resolve.derived;
+    }
     context.temporaryMode = this.actor.getFlag('prowlers-and-paragons', 'temporaryMode')
     context.temporaryButtonText = this.actor.getFlag('prowlers-and-paragons', 'temporaryMode') ? 'Return to Normal' : 'Enter Temporary Buffs Mode'
     context.temporaryModeTraits = this.actor.getFlag('prowlers-and-paragons', 'temporaryModeTraits')
@@ -254,7 +256,7 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     if (!this.isEditable) return;
 
     html.on('click', '.reset-resolve', () => {
-      actor.update({ 'system.resolve.value': (actor.system.startingResolveOverride) ? actor.system.resolve.starting : actor.derivedResolve })
+      actor.update({ 'system.resolve.value': (actor.system.startingResolveOverride) ? actor.system.resolve.starting : actor.system.resolve.derived })
     });
 
     // Add Inventory Item
