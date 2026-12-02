@@ -124,6 +124,10 @@
         <label class='resource-label'>Allow Non-positive</label>
         <input type="checkbox" name='system.free' {{checked system.free}}></input>
     </div>
+    <div class='resource'>
+        <label class='resource-label'>Do Not Count towards Trait Cap</label>
+        <input type="checkbox" name='system.ignore_for_resolve' {{checked system.ignore_for_resolve}}></input>
+    </div>
     <div style="display: flex; flex-direction: row" class='grid grid-2col'>
         <label class='resource-label'>Override Cost</label>
         <input type="checkbox" name='system.override_cost' {{checked system.override_cost}}></input>

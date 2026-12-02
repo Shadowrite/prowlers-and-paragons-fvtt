@@ -28,6 +28,7 @@ export default class ProwlersParagonsPower extends ProwlersParagonsItemBase {
     });
 
     schema.temporary = new fields.BooleanField({initial: false})
+    schema.ignore_for_resolve = new fields.BooleanField({initial: false})
 
     return schema;
   }
