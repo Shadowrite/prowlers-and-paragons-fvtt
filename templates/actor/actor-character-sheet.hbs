@@ -191,7 +191,19 @@
       <button class="apply-package flexlarge align-left" data-package="hero">{{localize "PROWLERS_AND_PARAGONS.Packages.hero"}}</button>
       <button class="apply-package flexlarge align-left" data-package="civilian">{{localize "PROWLERS_AND_PARAGONS.Packages.civilian"}}</button>
       <button class="apply-package flexlarge align-left" data-package="clear">{{localize "PROWLERS_AND_PARAGONS.Packages.clear"}}</button>
+      <hr><br>
+      <div class="resources grid grid-2col">
+        <div class="resource flex-group-center flex-column">
+          <button class="character-trait-increment-decrement" data-trait-type="abilities" data-inc-or-dec="inc">All Abilities +1</button>
+          <button class="character-trait-increment-decrement" data-trait-type="abilities" data-inc-or-dec="dec">All Abilities -1</button>
+        </div>
+        <div class="resource flex-group-center flex-column">
+          <button class="character-trait-increment-decrement" data-trait-type="talents" data-inc-or-dec="inc">All Talents +1</button>
+          <button class="character-trait-increment-decrement" data-trait-type="talents" data-inc-or-dec="dec">All Talents -1</button>
+        </div>
+      </div>
     </div>
+
         {{!-- Options Tab --}}
     <div class="tab options" data-group="primary" data-tab="options">
       {{> "systems/prowlers-and-paragons/templates/actor/parts/actor-options.hbs"}}

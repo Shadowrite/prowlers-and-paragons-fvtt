@@ -245,6 +245,7 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
       });
     });
 
+
     // Render the item sheet for viewing/editing prior to the editable check.
     html.on('click', '.item-edit', (ev) => {
       const li = $(ev.currentTarget).parents('.item');
@@ -255,6 +256,22 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     // -------------------------------------------------------------
     // Everything below here is only needed if the sheet is editable
     if (!this.isEditable) return;
+
+    html.on('click', '.character-trait-increment-decrement', (ev) => {
+      const traitType = $(ev.currentTarget).data('traitType');
+      const incOrDec = $(ev.currentTarget).data('incOrDec');
+      const factor = (incOrDec === 'inc') ? 1 : (incOrDec === 'dec') ? -1 : 0;
+
+      if(traitType == "abilities")
+      {
+        this.actor.update(this.actor.increaseAllAbilities(factor));
+      }
+      else if(traitType == "talents")
+      {
+        this.actor.update(this.actor.increaseAllTalents(factor));
+      }
+      return;
+    });
 
     html.on('click', '.reset-resolve', () => {
       actor.update({ 'system.resolve.value': (actor.system.startingResolveOverride) ? actor.system.resolve.starting : actor.system.resolve.derived })
