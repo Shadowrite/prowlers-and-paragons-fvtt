@@ -61,6 +61,12 @@
           value='{{system.shortDescription}}'
           placeholder="Text that will show after the power's name"
         />
+        {{#if (isAutomatedPower item)}}
+          <div class='resource'>
+              <label class='resource-label'>Do Not Use for Hardcoded Automation</label>
+              <input type="checkbox" name='system.do_not_automate' {{checked system.do_not_automate}}></input>
+          </div>
+        {{/if}}
         <label class='resource-label'>Rank</label>
         {{#unless (eq system.rank_type 'default')}}
           <input

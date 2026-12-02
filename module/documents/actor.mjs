@@ -152,7 +152,7 @@ export class ProwlersParagonsActor extends foundry.documents.Actor {
         maxTrait = Math.max(maxTrait, derived_power_ranks[power.id]);
       }
 
-      if(power.getTrueName() === 'Determination')
+      if(power.getTrueName() === 'Determination' && power.hardcodedAutomationStatus())
       {
         extraResolve += power.system.rank;
       }

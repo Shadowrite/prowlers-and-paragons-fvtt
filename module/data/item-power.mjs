@@ -30,6 +30,10 @@ export default class ProwlersParagonsPower extends ProwlersParagonsItemBase {
     schema.temporary = new fields.BooleanField({initial: false})
     schema.ignore_for_resolve = new fields.BooleanField({initial: false})
 
+    // Hardcoded automation like what this system does in places is very inelegant, but I don't want to be rid of it to support legacy games.
+    // So Adding a few toggles to manage it.(Although one default(name<->shortDescription swap) is changed for simplicity in setting up new Worlds)
+    schema.do_not_automate = new fields.BooleanField({initial: false})
+
     return schema;
   }
 }

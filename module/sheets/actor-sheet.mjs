@@ -60,7 +60,7 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     context.temporaryMode = this.actor.getFlag('prowlers-and-paragons', 'temporaryMode')
     context.temporaryButtonText = this.actor.getFlag('prowlers-and-paragons', 'temporaryMode') ? 'Return to Normal' : 'Enter Temporary Buffs Mode'
     context.temporaryModeTraits = this.actor.getFlag('prowlers-and-paragons', 'temporaryModeTraits')
-    Handlebars.registerHelper('powerNameSwapped', function(power) {
+    Handlebars.registerHelper('powerNameSwapped', function() {
       return game.settings.get('prowlers-and-paragons', 'useItemNameAsPowerName');
     });
     Handlebars.registerHelper('getDerivedPowerRank', function (power) {

@@ -84,6 +84,24 @@ export class ProwlersParagonsItemSheet extends foundry.appv1.sheets.ItemSheet {
       vehicle: 'Vehicle',
       hq: 'HQ'
     }
+
+    Handlebars.registerHelper('isAutomatedPower', function(power) {
+      // Have to implement getTrueName and getAltName again here
+      const powerTrueName = game.settings.get("prowlers-and-paragons", "useItemNameAsPowerName") ? power.name : power.system.shortDescription;
+      switch(powerTrueName)
+      {
+        case 'Determination':
+        case 'Danger Sense':
+        case 'Lightning Reflexes':
+        case 'Super Speed':
+        case 'Martial Arts':
+        case 'Armor':
+          return true;
+        default:
+          return false;
+      }
+    })
+
     return context;
   }
 

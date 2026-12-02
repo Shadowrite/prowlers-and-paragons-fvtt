@@ -93,22 +93,21 @@ export default class ProwlersParagonsCharacter extends ProwlersParagonsActorBase
       this.health.max = newMaxHealth
     }
 
-    // TODO : This is very shoddy and harcoded shit like this SUCKS. Replace this
     // edge
     if (!this.edgeOverride) { 
       // highest danger sense substitutes for perception
-      const dangerSense = this.parent.items.filter(p => p.getTrueName() === 'Danger Sense')
+      const dangerSense = this.parent.items.filter(p => p.getTrueName() === 'Danger Sense' && p.hardcodedAutomationStatus())
       const per = (dangerSense.length ? dangerSense.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).system.rank : 0) + this.abilities.perception.value
       this.edge.value = per + Math.max(this.abilities.agility.value, this.abilities.intellect.value)
 
       // highest super-speed substitutes its rank * 3
-      const superSpeed = this.parent.items.filter(p => p.getTrueName() === 'Super Speed')
+      const superSpeed = this.parent.items.filter(p => p.getTrueName() === 'Super Speed' && p.hardcodedAutomationStatus())
       if (superSpeed.length) {
         this.edge.value = Math.max(this.edge.value, superSpeed.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).system.rank * 3)
       }
 
       // lightning reflexes add 6
-      const lightningReflexes = this.parent.items.filter(p => p.getTrueName() === 'Lightning Reflexes').length
+      const lightningReflexes = this.parent.items.filter(p => p.getTrueName() === 'Lightning Reflexes' && p.hardcodedAutomationStatus()).length
       if (lightningReflexes) {
         this.edge.value += 6 * lightningReflexes;
       }

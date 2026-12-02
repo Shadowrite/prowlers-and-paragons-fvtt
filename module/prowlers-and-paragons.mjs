@@ -94,6 +94,14 @@ Hooks.once('init', function () {
     type: Boolean,
     default: false,
   })
+  game.settings.register('prowlers-and-paragons', 'useHardcodedAutomation', {
+    name: 'Use Hardcoded Automation',
+    hint: 'Use Hardcoded Automation Features like Edge Bonus for Lightning Reflexes, Resolve Bonus from Determination etc. (Very limited)',
+    scope: 'world',
+    config: true,
+    type: Boolean,
+    default: true,
+  })
   // Add custom constants for configuration.
   CONFIG.PROWLERS_AND_PARAGONS = PROWLERS_AND_PARAGONS;
 

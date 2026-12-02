@@ -39,6 +39,17 @@ export class ProwlersParagonsItem extends Item {
     }
   }
 
+  hardcodedAutomationStatus()
+  {
+    switch (this.type)
+    {
+      case 'power':
+        return game.settings.get("prowlers-and-paragons", "useHardcodedAutomation") && !(this.system.do_not_automate);
+      default:
+        return this.name;
+    }
+  }
+
   /**
    * Prepare a data object which defines the data schema used by dice roll commands against this Item
    * @override
@@ -91,7 +102,7 @@ export class ProwlersParagonsItem extends Item {
   }
 
   async rollWeapon({speaker, rollMode, label, options}) {
-    const martialArts = this.actor.items.filter(i => i.type === 'power' && i.getTrueName() === 'Martial Arts');
+    const martialArts = this.actor.items.filter(i => i.type === 'power' && i.getTrueName() === 'Martial Arts' && i.hardcodedAutomationStatus());
     const maVal = martialArts.length ? (this.actor.derived_power_ranks[martialArts.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).id] ?? 1) : 1;
 
     const weaponOptions = {
@@ -108,7 +119,7 @@ export class ProwlersParagonsItem extends Item {
   }
 
   rollArmor({speaker, rollMode, label, options}) {
-    const armor = this.actor.items.filter(i => i.type === 'power' && i.getTrueName() === 'Armor');
+    const armor = this.actor.items.filter(i => i.type === 'power' && i.getTrueName() === 'Armor' && i.hardcodedAutomationStatus());
     const armVal = armor.length ? (this.actor.derived_power_ranks[armor.reduce(function(last, cur) {return (last.system.rank > cur.system.rank) ? last : cur}).id] ?? 1) : 1;
 
     const armorOptions = {
