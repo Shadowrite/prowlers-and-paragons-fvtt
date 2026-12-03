@@ -1,8 +1,55 @@
 # CHANGELOG
 
+## F.2.1.1
+
++ __Fixed__: Resolve bar now adjusts to whether or not the overriden resolve value is being used.
++ __Fixed__: Resolve calculation no longer considers talents.
++ __Added__: Option to powers, to allow ignoring power rank towards Trait cap
++ __Fixed__: Made the hardcoded Power stuff more robust
++ __Added__: Allowed Pro/Cons and cost calculation on Gear
++ __Fixed__: Better Gear rolls
++ __Added__: Description by clicking names for Powers/Gears
++ __Fixed__: Better Resolve calculation
++ __Added__: Can change the Item Name to be used as the Power Name in settings
++ __Added__: Per power and global toggles to disable the hardcoded automation
++ __Removed__: Decrements on clearing packages
++ __Added__: Buttons to the package tab to increment or decrement all abilities or all talents at once for characters
++ __Deleted__: Pruned useless file
+
+## F.2.1.0.a
+
+- __Added__: Finished the Hide Actor Details implementation
+
+## F.2.1.0
+
+- __Removal__: Removed the vibeslopping guidelines from the project. Whatever it may have been, this fork is going to be human maintained (even if that human is grossly incompetent) going forward.
+- __Added__: Hide Character name from rolls(Only applies to characters, not minions, vehicles or hqs). Options for hiding other details WIP.
+- __Added__: Allow Editing Power Rank and Name from Character Sheet.
+- __Added__: You can drag Condition and Power Items on Condition sheets to copy their effects.
+- __Added__: Auto Computation of resolve, to some extent (you have to manually input additional resolve from Determination and some flaws in the options tab because the system should not assume specific powers and flaws, even if they are in the core book).
+- __Added__: Global Trait Cap, plus option to override them per-character.
+- __Added__: Option to override the Base Hero points available to character in sheet.
+- __Fixed__: You can no longer drag items onto characters that they do not use. Additionally, Condition Items don't stack in character's items list.
+- __Fixed__: List Headers are no longer draggable.
+- __Fixed__: Fields that get autocomputed are disabled while the option to override them is unchecked.
+
+## F.2.0.2.a
+
+- __Fixed__: Replaced Zero Cost toggle with an "Allow-Non Positive" toggle to disable lower limit checks
+- __Added__: Added an override toggle and integer field to override power value.
+- __Added__: Allow Talents to be linked to powers (Needed for the Expertise Power)
+- __Fixed__: Remove gridDistance and gridUnits from system.json
+- __nothingburger__: replace round on halving with ceil (It's the same thing in this case, but minor change for absolute correctness' sake)
+
+## F.2.0.2
+
+- __Fixed__: Fixed Power Cost Calculation
+- __Added__: Power Description roll now also includes effect descriptions
+- __Fixed__: Fixed Label and better formatting
+
 ## 2.0.1
 
-    - fix power rolls with dice so nice
+- fix power rolls with dice so nice
 
 
 ## 2.0.0
