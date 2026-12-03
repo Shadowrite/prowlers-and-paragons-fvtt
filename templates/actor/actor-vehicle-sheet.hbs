@@ -14,6 +14,7 @@
     <a class="item" data-tab="description">Description</a>
     <a class="item" data-tab="features">Features</a>
     <a class="item" data-tab="traits">Traits</a>
+    <a class="item" data-tab="effects">Effects</a>
   </nav>
 
   {{!-- Sheet Body --}}
@@ -33,6 +34,11 @@
     {{!-- Active Effects Tab --}}
     <div class="tab effects flexcol" data-group="primary" data-tab="traits">
       {{> "systems/prowlers-and-paragons/templates/actor/parts/actor-vehicle-traits.hbs"}}
+    </div>
+
+    {{!-- Active Effects Tab --}}
+    <div class="tab effects flexcol" data-group="primary" data-tab="effects">
+      {{> "systems/prowlers-and-paragons/templates/actor/parts/actor-effects.hbs"}}
     </div>
 
   </section>
