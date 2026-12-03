@@ -16,7 +16,7 @@
     <input type='checkbox' name='system.startingResolveOverride' {{checked system.startingResolveOverride}} />
     <br>
     {{#unless system.startingResolveOverride}}
-        <label class='resource-label'>⤷Additional Resolve (From Flaws and the Determination Power)</label>
+        <label class='resource-label'>⤷Additional Resolve (From Flaws{{ifThen (hardcodedAutomationEnabled) "" " and the Determination Power"}})</label>
         <input type="text" name="system.resolveFromOtherSources" value="{{system.resolveFromOtherSources}}" data-dtype="Number" />
     {{/unless}}
     <br>

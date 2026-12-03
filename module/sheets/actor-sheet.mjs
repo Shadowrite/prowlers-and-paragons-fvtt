@@ -63,6 +63,9 @@ export class ProwlersParagonsActorSheet extends foundry.appv1.sheets.ActorSheet 
     Handlebars.registerHelper('powerNameSwapped', function() {
       return game.settings.get('prowlers-and-paragons', 'useItemNameAsPowerName');
     });
+    Handlebars.registerHelper('hardcodedAutomationEnabled', function() {
+      return game.settings.get('prowlers-and-paragons', 'useHardcodedAutomation');
+    });
     Handlebars.registerHelper('getDerivedPowerRank', function (power) {
       return actorData.derived_power_ranks[power];
     });
