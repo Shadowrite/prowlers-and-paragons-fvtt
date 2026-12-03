@@ -16,7 +16,7 @@
   {{#each features as |item id|}}
     <li class='item flexrow' data-item-id='{{item._id}}'>
       <div class='item-name'>
-        <h4>{{item.name}}</h4>
+        <h4><span class="item-description-content rollable" data-roll-type="powerDescription" data-item-id="{{item._id}}">{{item.name}}</span></h4>
       </div>
       <div class='item-controls'>
         <a
