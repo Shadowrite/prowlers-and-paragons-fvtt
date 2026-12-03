@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## F.2.1.1.a
+
++ __Added__: Added Effects Tab to Vehicle Sheet
++ __Added__: Make more descriptions rollable
++ __Fixed__: The text to enter Determination rank in the extra resolve field only shows up when Hardcoded automation is enabled
+
 ## F.2.1.1
 
 + __Fixed__: Resolve bar now adjusts to whether or not the overriden resolve value is being used.
